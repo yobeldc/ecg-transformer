@@ -1,4 +1,6 @@
 streamlit==1.37.0
+streamlit-cropper
+pillow
 
 # NumPy: allow 2.x so it's compatible with Python 3.13
 numpy>=2.0

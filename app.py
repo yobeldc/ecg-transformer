@@ -3,7 +3,6 @@ ECG Drag-and-Drop Web App (Streamlit)
 -------------------------------------
 Run locally with:
   pip install -r requirements.txt
-  pip install streamlit-cropper pillow
   streamlit run app.py
 """
 

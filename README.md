@@ -195,7 +195,6 @@ cd ecg-transformer
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install streamlit-cropper pillow
 ```
 
 ### Running the application
