@@ -658,8 +658,17 @@ def load_models_cached(
             H_ref=H_ref, d_model=256, depth=6, heads=8, mlp=512, max_len=max_len
         ).to(device)
     else:  # TCN
+        # Take the block count from the checkpoint so no block is left with
+        # random weights (the shipped TCN checkpoint has 6 blocks).
+        tcn_depth = 6
+        if sd is not None:
+            block_ids = {
+                int(k.split(".")[1]) for k in sd if k.startswith("blocks.")
+            }
+            if block_ids:
+                tcn_depth = max(block_ids) + 1
         signal_model = ColumnSignalCNN(
-            H_ref=H_ref, d_model=256, depth=8, kernel=7, dropout=0.05
+            H_ref=H_ref, d_model=256, depth=tcn_depth, kernel=7, dropout=0.05
         ).to(device)
 
     if sd is not None:
@@ -670,7 +679,14 @@ def load_models_cached(
             if k in cur and tuple(cur[k].shape) != tuple(v.shape):
                 pruned.pop(k)
                 missing.append(k)
-        signal_model.load_state_dict(pruned, strict=False)
+        load_res = signal_model.load_state_dict(pruned, strict=False)
+        not_in_ckpt = [k for k in load_res.missing_keys if k not in missing]
+        if not_in_ckpt:
+            st.warning(
+                f"{len(not_in_ckpt)} signal weights are not in the checkpoint and "
+                f"keep random values: {', '.join(not_in_ckpt[:6])}"
+                f"{' …' if len(not_in_ckpt) > 6 else ''}"
+            )
         if missing:
             st.warning(
                 f"Some signal weights could not be loaded due to shape mismatch and "
